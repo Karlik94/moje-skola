@@ -1,0 +1,7 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+  <color name="bar">#ffffff</color><color name="bg">#fff8ec</color><color name="icon_bg">#ffe3b3</color><bool name="light">true</bool>
+  <style name="App" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+    <item name="android:windowBackground">@color/bg</item><item name="android:statusBarColor">@color/bar</item><item name="android:navigationBarColor">@color/bar</item>
+    <item name="android:windowLightStatusBar">@bool/light</item>
+  </style>
+</resources>

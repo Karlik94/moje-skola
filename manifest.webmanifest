@@ -1,1 +1,44 @@
-{"name":"Moje škola","short_name":"Moje škola","lang":"cs","start_url":"./","scope":"./","display":"standalone","background_color":"#f1eef7","theme_color":"#c8321a","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+ "id": "./",
+ "name": "Moje škola",
+ "short_name": "Moje škola",
+ "description": "Testy, přípravy a hry pro češtinu a angličtinu",
+ "lang": "cs",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#fff8ec",
+ "theme_color": "#ffffff",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Nový test",
+   "url": "./#test-1"
+  },
+  {
+   "name": "Nová hodina",
+   "url": "./#plan-1"
+  },
+  {
+   "name": "Hra",
+   "url": "./#hry-1"
+  }
+ ]
+}

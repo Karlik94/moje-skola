@@ -9,4 +9,8 @@ Webová appka pro učitelku češtiny a angličtiny (6.–9. třída): testy, p�
 - `docs/`: hotový web pro GitHub Pages
 - `Moje-skola.html`: celá appka v jednom souboru
 
-Po každé úpravě spusť `node build.js`.
+- `android/`: appka pro Android, hotová je v `docs/moje-skola.apk`
+
+Po každé úpravě zvyš číslo ve `version.txt` a spusť `node build.js`. Web i nainstalovaný Android si novou verzi stáhnou samy, Android ji ukáže při dalším spuštění.
+
+APK se znovu sestavuje (`android/build.sh`) jen při změně ve složce `android/`. Je k tomu potřeba podpisový klíč, který v repozitáři schválně není.

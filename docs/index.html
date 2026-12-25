@@ -2,9 +2,9 @@
 <html lang="cs"><head><meta charset="utf-8">
 <title>Moje škola</title>
 <meta name="claude:search" content="Czech-language teacher's workshop for Czech and English at lower secondary school. A home screen with a school among poppies leads to three illustrated paths: test, lesson plan and classroom game, each made in three simple steps. Prints themed tests with answer keys and runs a projector quiz and an escape game.">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#c8321a">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#262140" media="(prefers-color-scheme:dark)"><meta name="build" content="5">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700;800&family=Courier+Prime:wght@700&family=Exo+2:wght@600;700&family=Grenze+Gotisch:wght@600;700&family=Kurale&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <style>:root{color-scheme:light;--red:#c8321a;--blue:#33307c;--ink:#1f1b2e;--mut:#5b566b;--line:#e3dccf;--bg:#fff8ec;--pap:#fff;--ib:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ink:#f6f1ff;--mut:#bdb6cf;--line:#46405f;--bg:#19152b;--pap:#262140;--ib:#19152b}}
 :root[data-theme=dark]{color-scheme:dark;--ink:#f6f1ff;--mut:#bdb6cf;--line:#46405f;--bg:#19152b;--pap:#262140;--ib:#19152b}
@@ -175,6 +175,13 @@ dialog{border:0;border-radius:16px;background:var(--pap);color:var(--ink);width:
 .qlist li{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#ffffff1f;border-radius:12px;padding:8px 12px;font-size:16px}
 @media(max-width:760px){.kent{display:grid}.kq{grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}.full.ks{grid-template-rows:auto auto auto;align-content:space-between}.ktm{grid-template-columns:repeat(2,minmax(0,1fr))}.kbd li{grid-template-columns:44px minmax(0,1fr) 3em}.kbd li>div{display:none}.ks .khd{font-size:16px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.ks *{animation:none!important}.conf{display:none}}
+/* chová se jako appka */
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:#b9b0c9 transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:pan-x pan-y}
+input,textarea{-webkit-user-select:text;user-select:text}
+button,a{touch-action:manipulation;-webkit-user-drag:none}
+.getapp{display:flex;gap:14px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--pap);border:2px solid var(--line);border-radius:18px;padding:16px 20px;margin-top:30px}.getapp b{font:700 21px/1.2 'Baloo 2',sans-serif}.getapp p{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:6px 22px;border-radius:12px;background:#c8321a;color:#fff;font:700 17px/1.2 'Baloo 2',sans-serif;text-decoration:none}
 @page{size:A4;margin:11mm}
 @media print{body{background:#fff}body>*:not(#print){display:none!important}#print{display:block}.sheet{box-shadow:none;max-width:none;margin:0;border-radius:0;font-size:11.5pt;break-after:page;overflow:visible}.sheet:last-child{break-after:auto}.in{padding:10px 2px 0}.ex{margin-top:16px}.art svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}.tools,.it>button{display:none!important}}
 </style></head><body>
@@ -680,7 +687,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
-const clone=o=>JSON.parse(JSON.stringify(o)),framed=(()=>{try{return self!==top}catch{return true}})();
+const clone=o=>JSON.parse(JSON.stringify(o)),framed=(()=>{try{return self!==top}catch{return true}})(),NA=window.MojeSkolaApp,standalone=!!NA||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
 const L=i=>'abcdefgh'[i];
 // ---------- uložení ----------
 const KEY='sborovna-1';
@@ -849,7 +856,7 @@ home(){const last=db.arch.slice(0,3);return`<section class="hero">${innerWidth<7
  <button class="door d1" data-go="test">${PIC.test}<b>Test</b><span>Písemka i s řešením, hned k tisku</span></button>
  <button class="door d2" data-go="plan">${PIC.plan}<b>Hodina</b><span>Plán na 45 minut, co a jak dělat</span></button>
  <button class="door d3" data-go="hry">${PIC.kviz}<b>Hra</b><span>Kvíz nebo úniková hra na projektor</span></button></div>
- <section class="lastb"><div class="hd2"><h2>${last.length?'Naposledy uložené':'Ještě nic uloženého'}</h2>${last.length?'<button data-go="arch">Ukázat všechno</button>':''}</div>${last.length?`<div class="saved">${last.map((a,i)=>savedCard(a,i)).join('')}</div>`:`<p class="lead">Hotové testy a hodiny si uložíš a příště je tady najdeš.</p>`}</section>`},
+ <section class="lastb"><div class="hd2"><h2>${last.length?'Naposledy uložené':'Ještě nic uloženého'}</h2>${last.length?'<button data-go="arch">Ukázat všechno</button>':''}</div>${last.length?`<div class="saved">${last.map((a,i)=>savedCard(a,i)).join('')}</div>`:`<p class="lead">Hotové testy a hodiny si uložíš a příště je tady najdeš.</p>`}${getApp()}</section>`},
 test(s){const N=['Pro koho','Co v něm bude','Vzhled'];
  if(s===1)return wiz('test',1,N,'Pro koho test bude?',who(B,'B','test-2'));
  if(s===2){const tp=TPL.find(t=>t.s===B.s&&t.g===B.g),own=db.tpl.filter(t=>t.s===B.s);sel=sel.filter(i=>tiles(B.s,B.g,1).some(t=>t.id===i));
@@ -877,7 +884,7 @@ hry(s){const N=['Která hra','Pro koho','Témata'];
  if(U?!G.esc:!G.qs?.length&&!G.t.length)return V.hry(1);if(!U&&!G.qs?.length)G.qs=showQs(G.n);
  return`<div class="ready ${U?'d2':'d3'}">${U?PIC.unik:PIC.kviz}<div><h1>${U?'Úniková hra je připravená':'Kvízová show je připravená'}</h1><ol class="how">${(U?['Vytiskni zadání pro skupiny.','Pusť hru na projektor.','Skupiny řeší a zadávají kódy do počítače.']:['Vytiskni kartičky A–D, sada pro každý tým.','Pusť show na projektor. Po odpočtu týmy zvednou kartičku.','Naklikni, co který tým ukázal. Zbytek spočítá appka.']).map(x=>`<li>${x}</li>`).join('')}</ol><div class="row"><button class="go big" id="${U?'gplay':'gquiz'}">Spustit hru</button><button class="big" id="${U?'gprint':'gcards'}">${U?'Vytisknout zadání':'Vytisknout kartičky'}</button></div><div class="row set">${U?`<label>Příběh<select id="gth">${['hrad','detektiv','pirati','vesmir'].map(k=>opt(k,THEMES[k].n,G.th)).join('')}</select></label><label>Zámků<select id="glk">${[3,4,5].map(n=>opt(n,n,G.lk)).join('')}</select></label><button id="gnew">Jiné otázky</button>`:num('gn','Otázek',G.n,3,30)+num('gsec','Sekund na otázku',G.sec,5,120)+`<label>Týmů<select id="gteams">${[2,3,4,5,6].map(n=>opt(n,n,G.teams)).join('')}</select></label>`}</div>${U?'':`<div class="row" style="margin-top:14px"><button id="gnewq">Vylosovat jiné otázky</button><button id="gsave">Uložit kvíz</button></div><details id="qd"><summary>Zkontrolovat otázky (${(G.qs||[]).length})</summary><ol class="qlist">${(G.qs||[]).map((q,i)=>`<li><span>${i+1}. ${esc(q.q)} <b>${esc(q.o[q.k])}</b></span><button class="sm" data-qx="${i}">Vyměnit</button></li>`).join('')}</ol></details><div class="kah"><b>Chceš radši Kahoot na tabletech?</b><p>Vezmi si stejné otázky jako tabulku pro import do Kahootu, nebo jako text k opsání.</p><div class="row"><button id="gkah">Tabulka pro Kahoot</button><button id="gcopy">Zkopírovat otázky</button></div></div>`}</div></div>`},
 arch(){return`<div class="wiz"><h1>Uložené</h1>${db.arch.length?`<div class="saved">${db.arch.map((a,i)=>savedCard(a,i,1)).join('')}</div>`:`<p class="lead">Zatím tu nic není. Hotový test nebo hodinu sem dáš tlačítkem Uložit.</p><div class="row"><button class="go big" data-go="test">Vytvořit test</button></div>`}
- <details class="box"><summary>Záloha a známkování</summary><p>Všechno se ukládá jen do tohoto prohlížeče. Zálohou to přeneseš třeba z počítače do mobilu.</p><div class="row"><button id="xexp">Stáhnout zálohu</button><button id="ximp">Nahrát zálohu</button><input type="file" id="xf" accept=".json,application/json" hidden></div><label style="max-width:340px;margin-top:12px">Od kolika procent je jednička, dvojka, trojka, čtyřka<input id="xs" value="${esc(db.scale)}"></label></details></div>`},
+ <details class="box"><summary>Záloha a známkování</summary><p>Všechno se ukládá jen ${standalone?'do téhle appky v tomhle zařízení':'do tohoto prohlížeče'}. Zálohou to přeneseš třeba z počítače do mobilu.</p><div class="row"><button id="xexp">Stáhnout zálohu</button><button id="ximp">Nahrát zálohu</button><input type="file" id="xf" accept=".json,application/json" hidden></div><label style="max-width:340px;margin-top:12px">Od kolika procent je jednička, dvojka, trojka, čtyřka<input id="xs" value="${esc(db.scale)}"></label></details></div>`},
 banka(){return`<div class="wiz"><h1>Otázky</h1><p class="lead">Z téhle zásoby se losují testy a hry. Přidej svoje a budou se losovat taky.</p><div class="two qs"><section class="box"><h2>Přidat vlastní</h2><div class="row"><label>Předmět<select id="os">${opt('cj','Čeština',B.s)}${opt('aj','Angličtina',B.s)}</select></label><label>Téma<select id="ot"></select></label></div><label id="onl" hidden>Název nového tématu<input id="on"></label><label>Otázka<input id="q1" placeholder="Psi štěkal_ celou noc."></label><label>Správná odpověď<input id="q2" placeholder="i"></label><label>Špatné odpovědi, oddělené čárkou<input id="q3" placeholder="y, a"></label><p class="lead">Podtržítko _ je místo k doplnění.</p><button class="go" id="oadd1">Přidat otázku</button><details><summary>Přidat víc otázek najednou</summary><label>Každá na nový řádek: otázka | správně | špatně | špatně<textarea id="oq" style="min-height:150px" placeholder="Psi štěkal_ celou noc. | i | y | a"></textarea></label><button id="oadd" style="margin-top:8px">Přidat všechny</button></details></section>
  <section class="box"><h2>Všechny otázky</h2><label>Hledat<input id="bq" type="search" placeholder="třeba vyjmenovaná nebo went"></label><div id="bl"></div></section></div></div>`}
 };
@@ -896,8 +903,8 @@ const act=(p,not)=>{const t=topics().find(x=>x.id===P.t),a=pick(ACTS.filter(a=>a
 function planMake(){const t=topics().find(x=>x.id===P.t);P.r={title:`${t.n} (${P.g}. třída)`,goal:`Žák na konci hodiny vysvětlí vlastními slovy téma „${t.n}“ a použije ho správně alespoň ve čtyřech z pěti příkladů.`,a:PH.map((_,p)=>act(p)),hw:t.o?pick(t.o):`Vymysli pět příkladů k tématu „${t.n}“ a připrav k nim řešení.`}}
 const planSheet=()=>`<article class="sheet"><div class="in"><p class="sub">Příprava na hodinu</p><h1>${esc(P.r.title)}</h1><p><b>Cíl:</b> ${esc(P.r.goal)}</p><table>${P.r.a.map(a=>`<tr><th style="width:110px">${a.min} min<br>${esc(a.ph)}</th><td><b>${esc(a.n)}</b><br>${esc(a.x)}${a.m?`<br><i>Připravit: ${esc(a.m)}</i>`:''}</td></tr>`).join('')}</table><p><b>Domácí úkol:</b> ${esc(P.r.hw)}</p></div></article>`;
 // ---------- tisk a Word ----------
-function doPrint(h){if(framed)return toast('V náhledu tisk nejde. Otevři stažený soubor nebo web přímo v prohlížeči.');$('#print').innerHTML=h;const go=()=>window.print();document.fonts?.ready?document.fonts.ready.then(go):go()}
-function dl(name,data,type){if(framed)return toast('V náhledu stahování nejde. Otevři stažený soubor nebo web přímo v prohlížeči.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+function doPrint(h){if(framed)return toast('V náhledu tisk nejde. Otevři stažený soubor nebo web přímo v prohlížeči.');$('#print').innerHTML=h;const go=()=>NA?setTimeout(()=>NA.print(document.title),150):window.print();document.fonts?.ready?document.fonts.ready.then(go):go()}
+function dl(name,data,type){if(framed)return toast('V náhledu stahování nejde. Otevři stažený soubor nebo web přímo v prohlížeči.');if(NA){const f=new FileReader();f.onload=()=>NA.save(name,type,f.result.split(',')[1]);return f.readAsDataURL(new Blob([data],{type}))}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 const fname=s=>(s||'test').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').toLowerCase();
 function word(name,html){const d=document.createElement('div');d.innerHTML=html;d.querySelectorAll('svg,.tools,.it>button').forEach(x=>x.remove());
  d.querySelectorAll('.gap').forEach(x=>x.textContent=x.classList.contains('w')?'______________':'___');d.querySelectorAll('.dots').forEach(x=>x.textContent='.'.repeat(95));
@@ -918,8 +925,8 @@ function ownEx(){dlg(`<h2>Vlastní cvičení</h2><label>Typ<select id="yk">${opt
 // ---------- hry ----------
 const gameQs=n=>{const p=Q().filter(x=>G.t.includes(x.t)&&x.w.length);return pickQs(p,n,new Set()).map(x=>({q:x.q,a:x.a,o:mix([x.a,...mix(x.w).slice(0,3)])}))};
 let timer;const full=h=>{$('#toast').textContent='';const f=$('#full');f.hidden=false;f.className='full';f.innerHTML=h;document.body.style.overflow='hidden'};
-const closeFull=()=>{clearInterval(timer);$('#full').hidden=true;$('#full').className='';$('#full').innerHTML='';document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen()};
-const goFs=()=>document.documentElement.requestFullscreen?.().catch(()=>{});
+const closeFull=()=>{clearInterval(timer);$('#full').hidden=true;$('#full').className='';$('#full').innerHTML='';document.body.style.overflow='';if(NA)NA.fullscreen(false);if(document.fullscreenElement)document.exitFullscreen()};
+const goFs=()=>NA?NA.fullscreen(true):document.documentElement.requestFullscreen?.().catch(()=>{});
 const clock=(s,cb)=>{clearInterval(timer);const end=Date.now()+s*1e3,f=()=>{const r=Math.max(0,Math.ceil((end-Date.now())/1e3)),c=$('#clk');if(c)c.textContent=r>90?`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`:r;if(!r){clearInterval(timer);cb()}};f();timer=setInterval(f,250)};
 // ---------- EXPORT PRO KAHOOT ----------
 const crc=u=>{let c=-1;for(const b of u){c^=b;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}return~c>>>0};
@@ -932,7 +939,7 @@ function kahXlsx(){const R=[['Question','Answer 1','Answer 2','Answer 3','Answer
  const rows=R.map((c,i)=>`<row r="${i+1}">${c.map((v,j)=>{const a='ABCDEFG'[j]+(i+1);return v===''?'':typeof v==='number'?`<c r="${a}"><v>${v}</v></c>`:`<c r="${a}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}).join('')}</row>`).join('');
  return zip([['[Content_Types].xml',`${X}<Types xmlns="${M}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${C}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${C}worksheet+xml"/></Types>`],['_rels/.rels',`${X}<Relationships xmlns="${M}package/2006/relationships"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],['xl/workbook.xml',`${X}<workbook xmlns="${W}" xmlns:r="${O}"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>`],['xl/_rels/workbook.xml.rels',`${X}<Relationships xmlns="${M}package/2006/relationships"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],['xl/worksheets/sheet1.xml',`${X}<worksheet xmlns="${W}"><cols><col min="1" max="1" width="70" customWidth="1"/><col min="2" max="7" width="22" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`]])}
 const kahText=()=>G.qs.map((q,i)=>`${i+1}. ${kahQ(q)}\n${q.o.map((o,j)=>`${j===q.k?'✓':'   '} ${'ABCD'[j]}) ${o}`).join('\n')}`).join('\n\n')+`\n\nČas na otázku: ${kahT()} s. Správná odpověď má ✓.`;
-async function copyT(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}toast(ok?'Zkopírováno. Vlož to, kam potřebuješ.':'Kopírování tady nejde. Stáhni si tabulku.')}
+async function copyT(t){let ok=false;if(NA){NA.copy(t);return toast('Zkopírováno. Vlož to, kam potřebuješ.')}try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{}a.remove()}toast(ok?'Zkopírováno. Vlož to, kam potřebuješ.':'Kopírování tady nejde. Stáhni si tabulku.')}
 // ---------- KVÍZOVÁ SHOW (na projektor, bez mobilů) ----------
 const SYM=['<path d="M12 1.500l3.200 6.700 7.300 1-5.300 5.100 1.300 7.300L12 18l-6.500 3.600 1.300-7.300L1.500 9.200l7.300-1z"/>','<path d="M15.500 1.500A10.500 10.500 0 1 0 22.500 17 9 9 0 0 1 15.500 1.500z"/>','<path d="M14 1L4 13.500h6L8.500 23 20 9.500h-7z"/>','<path d="M12 22S1.500 15.500 1.500 8.300C1.500 2 9 .5 12 6c3-5.500 10.500-4 10.500 2.300C22.500 15.500 12 22 12 22z"/>'];
 const sym=j=>svg('0 0 24 24',SYM[j],'sym');
@@ -1041,8 +1048,26 @@ document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if
  else if(i==='xexp')return dl('moje-skola-zaloha.json',JSON.stringify(db),'application/json');else if(i==='ximp')return $('#xf').click();
  else return;const o=$('#more')?.open,o2=$('#qd')?.open;soft();if(o&&$('#more'))$('#more').open=true;if(o2&&$('#qd'))$('#qd').open=true});
 addEventListener('hashchange',()=>{$('#toast').textContent='';render();scrollTo(0,0)});
+// ---------- CHOVÁ SE JAKO APPKA ----------
+let inst=null;const android=/Android/i.test(navigator.userAgent);
+const canGet=()=>!standalone&&!framed&&location.protocol!=='file:';
+const getApp=()=>!canGet()?'':android?`<div class="getapp"><div><b>Dej si to do mobilu jako appku</b><p>Stáhni, otevři stažený soubor a povol instalaci.</p></div><a class="btn go" href="moje-skola.apk" download>Stáhnout pro Android</a></div>`:`<div class="getapp"><div><b>Dej si to do počítače jako program</b><p>Vlastní okno a ikona na ploše, funguje i bez internetu.</p></div><button class="go" id="inst">Nainstalovat</button></div>`;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
+addEventListener('appinstalled',()=>{inst=null;$('.getapp')?.remove();toast('Hotovo. Najdeš ji mezi programy jako Moje škola.')});
+document.addEventListener('click',e=>{if(!e.target.closest('#inst'))return;if(inst){inst.prompt();inst=null}else{const d=$('#dlg');d.innerHTML='<h2>Instalace do počítače</h2><p style="margin:12px 0">Otevři tuhle stránku v prohlížeči <b>Edge</b> nebo <b>Chrome</b>. Vpravo v řádku s adresou klikni na ikonu instalace, nebo v menu vyber „Nainstalovat Moje škola“.</p><form method="dialog"><button class="go">Rozumím</button></form>';d.showModal()}});
+// žádné přibližování ani menu prohlížeče
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key)||(e.ctrlKey||e.metaKey)&&/^Numpad(Add|Subtract|0)$/.test(e.code))e.preventDefault()});
+for(const n of['gesturestart','gesturechange'])addEventListener(n,e=>e.preventDefault());
+addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+addEventListener('dragstart',e=>e.preventDefault());
+// tlačítko Zpět v Androidu: true = vyřízeno, false = zavřít appku
+window.appBack=()=>{const d=$('#dlg');if(d.open)d.close();else if(!$('#full').hidden){const b=$('#full [data-end]')||$('#full [data-x]');b?b.click():closeFull()}else if(!location.hash||location.hash==='#home')return false;else{const m=location.hash.match(/^#(\w+)-(\d)$/);location.hash=m&&+m[2]>1?`${m[1]}-${m[2]-1}`:'home'}return true};
+window.appSaved=ok=>toast(ok?'Uloženo.':'Soubor se nepodařilo uložit.');
+if(standalone)document.documentElement.classList.add('app');
 render();
-if('serviceWorker'in navigator&&location.protocol==='https:'&&!framed)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!framed&&!NA)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body></html>
