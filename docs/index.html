@@ -2,7 +2,7 @@
 <html lang="cs"><head><meta charset="utf-8">
 <title>Moje škola</title>
 <meta name="claude:search" content="Czech-language teacher's workshop for Czech and English at lower secondary school. A home screen with a school among poppies leads to three illustrated paths: test, lesson plan and classroom game, each made in three simple steps. Prints themed tests with answer keys and runs a projector quiz and an escape game.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#262140" media="(prefers-color-scheme:dark)"><meta name="build" content="6">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#262140" media="(prefers-color-scheme:dark)"><meta name="build" content="7">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="fonts.css">
 <style>:root{color-scheme:light;--red:#c8321a;--blue:#33307c;--ink:#1f1b2e;--mut:#5b566b;--line:#e3dccf;--bg:#fff8ec;--pap:#fff;--ib:#fff}
@@ -1052,7 +1052,8 @@ addEventListener('hashchange',()=>{$('#toast').textContent='';render();scrollTo(
 // ---------- CHOVÁ SE JAKO APPKA ----------
 let inst=null;const android=/Android/i.test(navigator.userAgent);
 const canGet=()=>!standalone&&!framed&&location.protocol!=='file:';
-const getApp=()=>!canGet()?'':android?`<div class="getapp"><div><b>Dej si to do mobilu jako appku</b><p>Stáhni, otevři stažený soubor a povol instalaci.</p></div><a class="btn go" href="moje-skola.apk" download>Stáhnout pro Android</a></div>`:`<div class="getapp"><div><b>Dej si to do počítače jako program</b><p>Vlastní okno a ikona na ploše, funguje i bez internetu.</p></div><button class="go" id="inst">Nainstalovat</button></div>`;
+const SHELL=2,oldApk=()=>NA&&(NA.shell?NA.shell():1)<SHELL;
+const getApp=()=>oldApk()?`<div class="getapp"><div><b>Je tu nová verze appky</b><p>Stáhni ji a nainstaluj přes tuhle. Uložené věci zůstanou.</p></div><a class="btn go" href="https://github.com/Karlik94/moje-skola/raw/main/docs/moje-skola.apk">Stáhnout</a></div>`:!canGet()?'':android?`<div class="getapp"><div><b>Dej si to do mobilu jako appku</b><p>Stáhni, otevři stažený soubor a povol instalaci.</p></div><a class="btn go" href="moje-skola.apk" download>Stáhnout pro Android</a></div>`:`<div class="getapp"><div><b>Dej si to do počítače jako program</b><p>Vlastní okno a ikona na ploše, funguje i bez internetu.</p></div><button class="go" id="inst">Nainstalovat</button></div>`;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e});
 addEventListener('appinstalled',()=>{inst=null;$('.getapp')?.remove();toast('Hotovo. Najdeš ji mezi programy jako Moje škola.')});
 document.addEventListener('click',e=>{if(!e.target.closest('#inst'))return;if(inst){inst.prompt();inst=null}else{const d=$('#dlg');d.innerHTML='<h2>Instalace do počítače</h2><p style="margin:12px 0">Otevři tuhle stránku v prohlížeči <b>Edge</b> nebo <b>Chrome</b>. Vpravo v řádku s adresou klikni na ikonu instalace, nebo v menu vyber „Nainstalovat Moje škola“.</p><form method="dialog"><button class="go">Rozumím</button></form>';d.showModal()}});
@@ -1067,6 +1068,13 @@ addEventListener('dragstart',e=>e.preventDefault());
 window.appBack=()=>{const d=$('#dlg');if(d.open)d.close();else if(!$('#full').hidden){const b=$('#full [data-end]')||$('#full [data-x]');b?b.click():closeFull()}else if(!location.hash||location.hash==='#home')return false;else{const m=location.hash.match(/^#(\w+)-(\d)$/);location.hash=m&&+m[2]>1?`${m[1]}-${m[2]-1}`:'home'}return true};
 window.appSaved=ok=>toast(ok?'Uloženo.':'Soubor se nepodařilo uložit.');
 if(standalone)document.documentElement.classList.add('app');
+// ---------- SAMA SE AKTUALIZUJE ----------
+// Novou verzi zapne jen na úvodní obrazovce, nikdy uprostřed testu nebo hry. Každou zkusí jednou, ať se netočí dokola.
+const MY=+document.querySelector('meta[name=build]')?.content||0,ses=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):sessionStorage.setItem(k,v)}catch{return'x'}};let fresh=0,lastC=0;
+const applyUpd=()=>{if(fresh<=MY||(location.hash&&location.hash!=='#home')||$('#dlg').open||!$('#full').hidden||ses('upd')===String(fresh)||ses('upd')==='x')return;ses('upd',String(fresh));location.reload()};
+window.appUpdated=v=>{fresh=+v||0;applyUpd()};
+const checkUpd=async()=>{if(framed||Date.now()-lastC<3e5)return;lastC=Date.now();if(NA)return NA.check?.();if(location.protocol==='file:')return;try{const t=await(await fetch('./?u='+Date.now(),{cache:'no-store'})).text(),m=t.match(/<meta name="build" content="(\d+)">/);if(m&&t.trim().endsWith('</html>'))appUpdated(m[1])}catch{}};
+addEventListener('hashchange',()=>setTimeout(applyUpd,0));document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpd()});addEventListener('online',checkUpd);setInterval(checkUpd,6e5);checkUpd();
 render();
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!framed&&!NA)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

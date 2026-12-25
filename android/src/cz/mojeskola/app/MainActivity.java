@@ -69,7 +69,6 @@ public class MainActivity extends Activity {
       }
     });
     if (b == null || web.restoreState(b) == null) web.loadUrl(HOME);
-    new Thread(this::update).start();
   }
 
   static boolean ours(Uri u) { return "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && u.getPath() != null && u.getPath().startsWith(PATH); }
@@ -103,20 +102,29 @@ public class MainActivity extends Activity {
     Matcher m = Pattern.compile("<meta name=\"build\" content=\"(\\d{1,8})\">").matcher(t);
     return m.find() && t.trim().endsWith("</html>") ? Integer.parseInt(m.group(1)) : 0;
   }
-  void update() {
+  long checked;
+  /** Stáhne novější stránku a dá vědět té otevřené, ta se přepne sama. */
+  synchronized void update() {
+    if (checked != 0 && SystemClock.elapsedRealtime() - checked < 60000) return;
+    checked = SystemClock.elapsedRealtime();
     try {
-      HttpURLConnection c = (HttpURLConnection) new URL(HOME).openConnection();
+      HttpURLConnection c = (HttpURLConnection) new URL(HOME + "?u=" + System.currentTimeMillis()).openConnection();
+      c.setUseCaches(false);
       c.setConnectTimeout(8000); c.setReadTimeout(15000); c.setInstanceFollowRedirects(false);
       if (c.getResponseCode() != 200) return;
       byte[] n = read(c.getInputStream());
       if (version(n) <= version(read(page()))) return;
       File t = new File(getFilesDir(), "index.tmp");
       try (FileOutputStream o = new FileOutputStream(t)) { o.write(n); o.getFD().sync(); }
-      t.renameTo(newer());
+      final int v = version(n);
+      if (t.renameTo(newer())) runOnUiThread(() -> { if (!isDestroyed()) web.evaluateJavascript("window.appUpdated&&appUpdated(" + v + ")", null); });
     } catch (Exception e) { /* bez internetu se nic neděje */ }
   }
 
   class Bridge {
+    /** Číslo obalu; když je nižší než SHELL v app.js, nabídne se nové APK. */
+    @JavascriptInterface public int shell() { return 2; }
+    @JavascriptInterface public void check() { new Thread(MainActivity.this::update).start(); }
     @JavascriptInterface public void print(String title) {
       runOnUiThread(() -> ((PrintManager) getSystemService(PRINT_SERVICE)).print(title, web.createPrintDocumentAdapter(title),
         new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build()));
@@ -167,6 +175,6 @@ public class MainActivity extends Activity {
   }
   @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
   @Override protected void onPause() { super.onPause(); web.onPause(); }
-  @Override protected void onResume() { super.onResume(); web.onResume(); if (full) immersive(true); }
+  @Override protected void onResume() { super.onResume(); web.onResume(); new Thread(this::update).start(); if (full) immersive(true); }
   @Override protected void onDestroy() { root.removeView(web); web.destroy(); super.onDestroy(); }
 }

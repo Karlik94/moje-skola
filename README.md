@@ -11,6 +11,6 @@ Webová appka pro učitelku češtiny a angličtiny (6.–9. třída): testy, p�
 
 - `android/`: appka pro Android, hotová je v `docs/moje-skola.apk`
 
-Po každé úpravě zvyš číslo ve `version.txt` a spusť `node build.js`. Web i nainstalovaný Android si novou verzi stáhnou samy, Android ji ukáže při dalším spuštění.
+Po každé úpravě zvyš číslo ve `version.txt` a spusť `node build.js`. Web, program v PC i Android si novou verzi najdou samy a přepnou se na úvodní obrazovce.
 
-APK se znovu sestavuje (`android/build.sh`) jen při změně ve složce `android/`. Je k tomu potřeba podpisový klíč, který v repozitáři schválně není.
+APK se znovu sestavuje (`android/build.sh`) jen při změně ve složce `android/` (zvyš přitom `SHELL` v `app.js` i číslo v `shell()`, ať appka nabídne nové APK). Je k tomu potřeba podpisový klíč, který v repozitáři schválně není.
