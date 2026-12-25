@@ -18,8 +18,8 @@ const Q=()=>[...BANK.flatMap(t=>t.q.trim().split('\n').map((l,i)=>parseQ(l,i,t.i
 const gapRe=/_+/;
 const fillQ=(q,a)=>q.replace(gapRe,a).replace(/ \([^)]*\)/,'');
 const KN={choice:'výběr a) b) c)',pick:'zakroužkuj správné',gap:'doplňování',an:'správně × špatně',cipher:'tajná šifra',match:'spojování',open:'vlastní psaní'};
-const INS={cj:{choice:'Vyber správnou odpověď.',pick:'Zakroužkuj správnou možnost.',gap:'Doplň.',an:'Je to správně? Zakroužkuj A (ano), nebo N (ne).',cipher:'Vyřeš úkoly. Písmena u správných odpovědí složí tajné slovo.',match:'Spoj, co k sobě patří. Písmeno napiš k číslu.',open:'Napiš odpověď.'},
-aj:{choice:'Choose the correct answer.',pick:'Circle the correct word.',gap:'Complete the sentences.',an:'Is it correct? Circle T (true) or F (false).',cipher:'Solve the tasks. The letters next to the correct answers make a secret word.',match:'Match. Write the letter next to the number.',open:'Write your answer.'}};
+const INS={cj:{choice:'Vyber správnou odpověď.',pick:'Zakroužkuj správnou možnost.',gap:'Doplň.',an:'Je to správně? Zakroužkuj A (ano), nebo N (ne).',cipher:'U každé věty najdi správnou odpověď a její písmeno napiš do políčka vpravo.',match:'Spoj, co k sobě patří. Písmeno napiš k číslu.',open:'Napiš odpověď.'},
+aj:{choice:'Choose the correct answer.',pick:'Circle the correct word.',gap:'Complete the sentences.',an:'Is it correct? Circle T (true) or F (false).',cipher:'Find the correct answer and write its letter in the box on the right.',match:'Match. Write the letter next to the number.',open:'Write your answer.'}};
 // všechna cvičení pro předmět
 const allSets=(s,g)=>{const qs=Q();const out=[];
  for(const x of SETS)if(x.s===s&&(!g||x.g.includes(g)))out.push({id:x.id,name:x.name,n:x.n,grp:'Hotová cvičení'});
@@ -30,7 +30,8 @@ const allSets=(s,g)=>{const qs=Q();const out=[];
 const okFor=(x,k)=>k==='gap'?gapRe.test(x.q)&&!x.fl:k==='pick'?gapRe.test(x.q)&&x.w.length:k==='an'?gapRe.test(x.q)&&x.w.length:k==='cipher'?x.w.length>=2:x.w.length>0;
 const setName=id=>{const[a,k]=id.split(':');return k?(topics().find(t=>t.id===a)?.n||'?')+' – '+KN[k]:SETS.find(s=>s.id===a)?.name||'?'};
 // ---------- losování ----------
-const pickQs=(arr,n,used)=>{const f=mix(arr.filter(x=>!used.has(x.id))),u=mix(arr.filter(x=>used.has(x.id)));const r=[...f,...u].slice(0,n);r.forEach(x=>used.add(x.id));return r};
+// used = už padlo v testu (třeba ve skupině A), now = už je v téhle skupině; to se opakuje až jako poslední možnost
+const pickQs=(arr,n,used,now=new Set())=>{const t=x=>now.has(x.id)?2:used.has(x.id)?1:0,m=mix(arr),r=[0,1,2].flatMap(k=>m.filter(x=>t(x)===k)).slice(0,n);r.forEach(x=>{used.add(x.id);now.add(x.id)});return r};
 function draw(id,n,o){ // o:{s,d,no,th,used}
  const[a,k0]=id.split(':');n=Math.max(1,n|0);
  if(!k0){const S=SETS.find(s=>s.id===a);if(!S)return null;let p=S.p.map((x,i)=>{const[q,...r]=x.split('|');return{id:a+i,q,a:r[0],r}});
@@ -51,9 +52,9 @@ function draw(id,n,o){ // o:{s,d,no,th,used}
  const e={id,n,k:k0,ins:INS[o.s][k0],it:[]};
  if(k0==='match'){e.it=mix(T.m||[]).slice(0,n).map(x=>{const[q,b]=x.split('=');return{q,a:b}});shufMatch(e)}
  else if(k0==='open')e.it=mix(T.o||[]).slice(0,n).map(q=>({q,a:o.s==='cj'?'podle uvážení':'individuální odpověď'}));
- else{let p=Q().filter(x=>x.t===a&&okFor(x,k0));const pd=p.filter(x=>x.d<=o.d);if(pd.length>=n)p=pd;
+ else{let p=Q().filter(x=>x.t===a&&okFor(x,k0));const now=o.now||new Set(),pd=p.filter(x=>x.d<=o.d),want=k0==='cipher'?6:n;if(pd.filter(x=>!now.has(x.id)).length>=Math.min(want,p.filter(x=>!now.has(x.id)).length))p=pd;
   let word;if(k0==='cipher'){const w=THEMES[o.th].w[o.s].filter(w=>w.length<=p.length);word=pick(w.length?w:THEMES[o.th].w[o.s]).slice(0,p.length);n=e.n=word.length}
-  const got=pickQs(p,n,o.used);
+  const got=pickQs(p,n,o.used,now);
   e.it=got.map((x,i)=>{
    if(k0==='gap')return{q:x.q,a:x.a};
    if(k0==='pick')return{q:x.q,a:x.a,o:mix([x.a,x.w[0]])};
@@ -62,7 +63,7 @@ function draw(id,n,o){ // o:{s,d,no,th,used}
    if(k0==='choice')return{q:x.q,a:x.a,o:op};
    const pool=mix([...(o.s==='cj'?'AEIOKLMNPRSTVZ':'AEIOBCDGHLMNRSTU')].filter(c=>c!==word[i]));
    return{q:x.q,a:x.a,o:op,l:op.map(v=>v===x.a?word[i]:pool.pop())}});
-  if(word)e.word=word}
+  got.forEach((x,i)=>e.it[i].id=x.id);if(word)e.word=word}
  e.p=pts(e);return e}
 const shufMatch=e=>{const r=mix(e.it.map(x=>x.a));e.r=r};
 const pts=(e,w=1)=>e.k==='cats'?e.it.reduce((a,x)=>a+x.c.length,0):e.k==='open'?e.it.length*4:e.it.length*w;
@@ -79,7 +80,7 @@ function exBody(e,s,ed,ei){
  const E=i=>ed?`<button data-ed="${ei},${i}">upravit</button>`:'',li=(x,i,h)=>`<li class="it">${h}${E(i)}</li>`,m=f=>e.it.map(f).join('');
  switch(e.k){
  case'choice':return`<ol class="g2">${m((x,i)=>li(x,i,`${i+1}. ${gapH(x.q)}<div class="opt">${x.o.map((v,j)=>`<span>${L(j)}) ${esc(v)}</span>`).join('')}</div>`))}</ol>`;
- case'cipher':return`<ol class="g2">${m((x,i)=>li(x,i,`${i+1}. ${gapH(x.q)}<div class="opt">${x.o.map((v,j)=>`<span><b>${esc(x.l[j])}</b> = ${esc(v)}</span>`).join('')}</div>`))}</ol><div class="cry"><b>${s==='cj'?'Tajné slovo:':'Secret word:'}</b>${m((x,i)=>`<i>${i+1}</i>`)}</div>`;
+ case'cipher':return`<ol class="cip">${m((x,i)=>li(x,i,`<span>${i+1}. ${gapH(x.q)}</span><span class="opt">${x.o.map((v,j)=>`<span><b>${esc(x.l[j])}</b> = ${esc(v)}</span>`).join('')}</span><i></i>`))}</ol><p class="cry">${s==='cj'?'Tajné slovo přečteš v políčkách shora dolů.':'Read the secret word in the boxes from top to bottom.'}</p>`;
  case'pick':return`<ol class="g2">${m((x,i)=>li(x,i,`${i+1}. ${bold(x.q).replace(gapRe,`<span class="pk">${x.o.map(esc).join(' / ')}</span>`)}`))}</ol>`;
  case'gap':return`<ol class="g2">${m((x,i)=>li(x,i,`${i+1}. ${gapH(x.q)}`))}</ol>`;
  case'mark':return`<ol class="${e.c1?'':'g3'}">${m((x,i)=>li(x,i,`${i+1}. ${bold(x.q)}`))}</ol>`;
@@ -120,7 +121,7 @@ let P={s:'cj',g:6,t:'c-shoda',st:'hra',r:null},G={s:'cj',g:6,t:[],n:10,sec:30,te
 try{const d=JSON.parse(localStorage.getItem(KEY+'-d')||'null');if(d){B={...B,...d.B};T=d.T;P={...P,...d.P};G={...G,...d.G}}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY+'-d',JSON.stringify({B,T,P,G}))}catch{}};
 function make(){if(!B.e.length)return toast('Přidej aspoň jedno cvičení.');const used=new Set(),vs=[];Tprev=T;
- for(let i=0;i<(B.ab?2:1);i++)vs.push(B.e.map(([id,n])=>draw(id,n,{...B,used})).filter(e=>e&&e.it.length));
+ for(let i=0;i<(B.ab?2:1);i++){const now=new Set();vs.push(B.e.map(([id,n])=>draw(id,n,{...B,used,now})).filter(e=>e&&e.it.length))}
  T={title:B.title,s:B.s,g:B.g,th:B.th,d:B.d,opt:B.no,v:vs,no:rnd(900)+100};if(shown!=='k')shown=0;keep()}
 const optsOf=()=>({s:T.s,d:T.d,no:T.opt||3,th:T.th,used:new Set()});
 // ---------- témata jako dlaždice ----------
@@ -141,6 +142,8 @@ const SIZES={1:['Pětiminutovka',1],2:['Kratší test',3],3:['Velká písemka',6
 function recipe(ids,sz){const all=allSets(B.s,B.g),has=id=>all.find(x=>x.id===id),kind=id=>id.split(':')[1]||SETS.find(s=>s.id===id).k,want=SIZES[sz][1];
  const c=ids.map(id=>{const v=VT.find(x=>x.id===id),k=v?v.p:[...mix([id+':gap',id+':choice']),...(PLUS[id]||[]),id+':cipher',id+':pick',id+':match',id+':an',id+':open'];return k.filter(has)});
  const out=[];for(let r=0;out.length<want&&r<20;r++)for(const l of c){if(out.length>=want||!l.length)continue;const ks=out.map(x=>kind(x[0]));let i=l.findIndex(x=>!ks.includes(kind(x)));if(i<0)i=0;const id=l.splice(i,1)[0];out.push([id,sz===1&&/:(gap|choice)$/.test(id)?8:has(id).n])}
+ // jedna věta v testu jen jednou: počty se vejdou do zásoby otázek tématu
+ for(const id of ids){const cap=Q().filter(x=>x.t===id).length,mine=()=>out.filter(x=>x[0].startsWith(id+':')&&['gap','choice','cipher','pick','an'].includes(kind(x[0]))),sum=()=>mine().reduce((a,x)=>a+x[1],0);while(sum()>cap){const t=mine().filter(x=>kind(x[0])!=='cipher'),b=t.sort((a,b)=>b[1]-a[1])[0];if(!b)break;if(b[1]>4)b[1]--;else out.splice(out.indexOf(t.at(-1)),1)}}
  return out.sort((a,b)=>(kind(a[0])==='text')-(kind(b[0])==='text'))}
 // ---------- obrázky ----------
 const svg=(b,i,c='')=>`<svg viewBox="${b}" class="${c}" aria-hidden="true">${i}</svg>`;
@@ -344,7 +347,7 @@ document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if
  if('ggo'in d){if(game==='unik'){if(!escNew())return}else G.qs=showQs(G.n);return go('hry-4')}
  if(d.sh)shown=d.sh==='k'?'k':+d.sh;else if(i==='tedit'){edit=!edit;if(shown==='k')shown=0}else if(i==='treroll'){make();toast('Nové úkoly jsou vylosované.')}else if(i==='tback'){T=Tprev;Tprev=null}else if(i==='skl')return compose();
  else if(i==='btplsave')return dlg(`<h2>Uložit jako šablonu</h2><p class="lead">Příště ji najdeš v kroku Co v něm bude.</p><label>Název<input id="zn" required value="${esc(T.title)}"></label>`,()=>{db.tpl.push({id:'u'+Date.now(),s:T.s,g:T.g,n:$('#zn').value.trim(),title:T.title,th:T.th,e:clone(B.e)});save();toast('Šablona uložena.')});
- else if(d.re){const o=v[d.re];if(o.id==='own')return toast('Vlastní cvičení nejde vylosovat, uprav ho ručně.');v[d.re]=draw(o.id,o.n,optsOf());if(o.h)v[d.re].h=o.h}
+ else if(d.re){const o=v[d.re];if(o.id==='own')return toast('Vlastní cvičení nejde vylosovat, uprav ho ručně.');v[d.re]=draw(o.id,o.n,{...optsOf(),now:new Set(v.flatMap(e=>e.it.map(x=>x.id)))});if(o.h)v[d.re].h=o.h}
  else if(d.up){const j=+d.up;if(j)T.v.forEach(v=>v[j]&&([v[j-1],v[j]]=[v[j],v[j-1]]))}else if(d.dn){const j=+d.dn;T.v.forEach(v=>v[j+1]&&([v[j+1],v[j]]=[v[j],v[j+1]]))}
  else if(d.rm){if(T.v[0].length<2)return toast('Poslední cvičení smazat nejde.');T.v.forEach(v=>v.splice(d.rm,1))}
  else if(d.ed)return editItem(...d.ed.split(',').map(Number));else if(d.ex)return editEx(+d.ex);else if(i==='town')return ownEx();

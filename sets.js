@@ -43,7 +43,7 @@ const TPL = [
 {id:'t8',s:'cj',g:8,n:'Velké opakování – 8. třída',th:'hrad',e:[['s-chyby',8],['s-pad2',4],['s-kat9',1],['c-cleny:choice',5],['s-vv',6],['s-soupod',3],['c-shoda:cipher',6],['s-t4',5]]},
 {id:'t9',s:'cj',g:9,n:'Velké opakování – 9. třída',th:'vesmir',e:[['s-pad2',4],['s-vid',4],['s-kat9',1],['s-vznik',5],['s-cleny',7],['s-soupod',3],['s-pomery',6],['s-vv',8],['s-t3',5]]},
 {id:'e6',s:'aj',g:6,n:'Big test – 6. třída',th:'pirati',e:[['a-do:pick',8],['a-pres:gap',6],['a-quant:choice',5],['e-coll',7],['a-prep:cipher',6],['e-order1',4],['e-t1',5]]},
-{id:'e7',s:'aj',g:7,n:'Big test – 7. třída',th:'detektiv',e:[['a-past:gap',7],['a-comp:choice',5],['a-dis:choice',5],['e-word',6],['a-past:cipher',6],['e-order2',4],['e-t1',5]]},
+{id:'e7',s:'aj',g:7,n:'Big test – 7. třída',th:'detektiv',e:[['a-past:gap',6],['a-comp:choice',5],['a-dis:choice',5],['e-word',6],['a-past:cipher',6],['e-order2',4],['e-t1',5]]},
 {id:'e8',s:'aj',g:8,n:'Big test – 8. třída',th:'hrad',e:[['a-perf:gap',7],['a-mod:choice',6],['a-past:match',6],['a-tag:cipher',6],['e-order2',4],['e-t2',5]]},
 {id:'e9',s:'aj',g:9,n:'Big test – 9. třída',th:'vesmir',e:[['a-cond:gap',7],['a-pass:choice',6],['a-perf:match',6],['a-tag:cipher',6],['e-order2',4],['e-t2',5],['a-cond:open',1]]}
 ];
